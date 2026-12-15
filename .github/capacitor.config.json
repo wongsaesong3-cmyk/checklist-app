@@ -1,0 +1,6 @@
+{
+  "appId": "com.checklist.ngan",
+  "appName": "เช็คลิสงาน",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

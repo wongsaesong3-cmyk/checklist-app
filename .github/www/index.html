@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เช็คลิสงาน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background-color: #f1f5f9; color: #1e293b; display: flex; flex-direction: column; height: 100vh; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 20px 16px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.85; }
+    .input-box { display: flex; gap: 8px; padding: 14px; background: white; border-bottom: 1px solid #e2e8f0; }
+    input[type="text"] { flex: 1; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
+    input[type="text"]:focus { border-color: #2563eb; }
+    button.add-btn { background: #2563eb; color: white; border: none; padding: 0 18px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    button.add-btn:active { background: #1d4ed8; }
+    .task-list { flex: 1; overflow-y: auto; padding: 14px; list-style: none; margin: 0; }
+    .task-item { background: white; padding: 14px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: 0.2s; }
+    .task-left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
+    .checkbox { width: 22px; height: 22px; border: 2px solid #2563eb; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .task-item.done .checkbox { background: #2563eb; }
+    .task-item.done .checkbox::after { content: '✓'; color: white; font-size: 14px; font-weight: bold; }
+    .task-text { font-size: 16px; word-break: break-word; }
+    .task-item.done .task-text { text-decoration: line-through; color: #94a3b8; }
+    .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-left: 8px; }
+    .empty { text-align: center; color: #94a3b8; margin-top: 40px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📋 เช็คลิสงาน</h1>
+    <p id="summary">ยังไม่มีรายการงาน</p>
+  </header>
+
+  <div class="input-box">
+    <input type="text" id="taskInput" placeholder="พิมพ์รายการงานที่ต้องทำ..." onkeypress="if(event.key==='Enter') addTask()" />
+    <button class="add-btn" onclick="addTask()">เพิ่ม</button>
+  </div>
+
+  <ul class="task-list" id="taskList"></ul>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('my_checklist_tasks')) || [];
+
+    function saveAndRender() {
+      localStorage.setItem('my_checklist_tasks', JSON.stringify(tasks));
+      const list = document.getElementById('taskList');
+      const summary = document.getElementById('summary');
+      list.innerHTML = '';
+
+      if (tasks.length === 0) {
+        list.innerHTML = '<div class="empty">ยังไม่มีรายการงาน กดเพิ่มด้านบนได้เลย</div>';
+        summary.innerText = 'ยังไม่มีรายการงาน';
+        return;
+      }
+
+      const doneCount = tasks.filter(t => t.done).length;
+      summary.innerText = `เสร็จแล้ว ${doneCount} จาก ${tasks.length} รายการ`;
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (task.done ? ' done' : '');
+        li.innerHTML = `
+          <div class="task-left" onclick="toggleTask(${index})">
+            <div class="checkbox"></div>
+            <span class="task-text">${escapeHtml(task.text)}</span>
+          </div>
+          <button class="del-btn" onclick="deleteTask(${index})">ลบ</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.unshift({ text: text, done: false });
+      input.value = '';
+      saveAndRender();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveAndRender();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveAndRender();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    saveAndRender();
+  </script>
+</body>
+</html>
